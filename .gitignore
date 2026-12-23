@@ -1,0 +1,13 @@
+# Copyrighted reference documents
+infineon-aurix-*.pdf
+AUTOSAR_*.pdf
+Student_Project_Mentorship_Program_*.pdf
+
+# Build output
+*.o
+*.exe
+adc_test
+AdcDriver/Debug/
+
+# Office temporary files
+~$*
