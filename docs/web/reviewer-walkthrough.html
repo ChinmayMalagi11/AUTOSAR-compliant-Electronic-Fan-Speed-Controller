@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reviewer walkthrough: AUTOSAR Fan Speed Controller (CIM-A03)</title>
+<style>
+:root{--bg:#ffffff;--ink:#16151a;--mute:#5c5a66;--line:#dddce4;--soft:#f3f3f7;--blue:#1d3fd8;--blueSoft:#e8ecff;--green:#13804a;--greenSoft:#e5f5ec;--amber:#a65a00;--amberSoft:#fff3e0;--grey:#8a8896}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3{margin:0 0 .45em;line-height:1.15}
+h1{font-size:clamp(32px,4.6vw,54px)}
+h2{font-size:clamp(26px,3.2vw,38px)}
+h3{font-size:19px}
+p{margin:0 0 .9em;max-width:72ch}
+code{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:3px}
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px max(3vw,14px);min-height:56px}
+.bar b{white-space:nowrap}
+.bar .prog{flex:1;display:flex;gap:4px;overflow-x:auto}
+.bar .prog a{flex:1 0 22px;height:8px;border-radius:4px;background:var(--line);display:block}
+.bar .prog a.on{background:var(--blue)}
+.bar .prog a.done{background:#9fb0f5}
+.bar button{font:600 14px inherit;font-family:inherit;min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer;white-space:nowrap}
+.bar button:hover{border-color:var(--blue)}
+.bar button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* slides */
+section{min-height:calc(100vh - 57px);padding:clamp(28px,4.5vw,64px) max(5vw,16px);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+section>.in{max-width:1180px;width:100%;margin:0 auto}
+.step{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.lead{font-size:20px;max-width:64ch}
+/* speaker script */
+.say{margin-top:26px;border-left:4px solid var(--blue);background:var(--blueSoft);padding:14px 18px;border-radius:0 8px 8px 0;max-width:900px}
+.say::before{content:"What I say";display:block;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin-bottom:4px}
+.say p{margin:0 0 .5em;font-size:17.5px}
+.say p:last-child{margin:0}
+body.noscript .say{display:none}
+/* generic blocks */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:6px}
+.card p{margin:0;font-size:15.5px;color:var(--mute)}
+.card.done{border-color:var(--green);background:var(--greenSoft)}
+.card.next{border-color:#e7c9a0;background:var(--amberSoft)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:20px;margin-bottom:8px}
+.tag.done{background:var(--green);color:#fff}
+.tag.next{background:var(--amber);color:#fff}
+.tag.blue{background:var(--blue);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+td:first-child{white-space:nowrap}
+th{background:var(--soft);font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+/* title */
+.title .meta{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin-top:22px;font-size:16px}
+.title .meta span:nth-child(odd){color:var(--mute)}
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+@media(max-width:760px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.people div{border-top:3px solid var(--blue);padding-top:8px;font-weight:600}
+.people span{display:block;font-weight:400;color:var(--mute);font-size:14px}
+/* journey */
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:22px}
+@media(max-width:900px){.journey{grid-template-columns:minmax(0,1fr)}}
+.journey div{border:1px solid var(--line);border-radius:10px;padding:14px;position:relative}
+.journey div b{display:block;font-size:28px;color:var(--blue);line-height:1}
+.journey div.done{background:var(--greenSoft);border-color:var(--green)}
+.journey div.next{background:var(--amberSoft);border-color:#e7c9a0}
+/* stack diagram */
+.stack{display:grid;gap:8px;max-width:820px}
+.layer{border-radius:8px;padding:12px 16px;border:2px dashed var(--grey);color:var(--mute);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.layer b{color:var(--ink)}
+.layer.built{border:2px solid var(--green);background:var(--greenSoft);color:var(--ink)}
+.layer.hw{border:2px solid var(--ink);color:var(--ink)}
+.layer .row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:13.5px;padding:3px 10px;border-radius:14px;border:1px solid currentColor}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14.5px;margin-top:12px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+/* signal flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:18px 0}
+.flow div{flex:1 1 120px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14.5px;background:var(--bg)}
+.flow div b{display:block;font-size:15.5px}
+.flow div.me{border:2px solid var(--green);background:var(--greenSoft)}
+.flow div.plan{border-style:dashed;color:var(--mute)}
+/* semester split */
+.sem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+@media(max-width:760px){.sem{grid-template-columns:minmax(0,1fr)}}
+.sem ul{margin:8px 0 0;padding-left:20px}
+.sem li{margin:4px 0}
+/* numbered steps */
+ol.nums{list-style:none;padding:0;margin:14px 0 0;counter-reset:n;display:grid;gap:0}
+ol.nums li{counter-increment:n;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+ol.nums li::before{content:counter(n);font-weight:700;font-size:20px;color:var(--blue)}
+ol.nums li small{display:block;color:var(--mute);font-size:14.5px}
+/* owner cards */
+.owner{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.owner .who{font-weight:700;font-size:18px}
+.owner .api{font-family:Consolas,ui-monospace,monospace;font-weight:600;color:var(--blue);font-size:15px;overflow-wrap:anywhere}
+#owners .api{font-size:14px}
+.owner p{margin:0;font-size:15px;color:var(--mute)}
+.owner dl{margin:6px 0 0;font-size:14.5px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.owner dt{color:var(--mute)}
+.owner dd{margin:0}
+.big{font-size:clamp(44px,6vw,72px);font-weight:800;line-height:1;color:var(--green)}
+.qa details{border-top:1px solid var(--line);padding:12px 0}
+.qa summary{font-weight:600;cursor:pointer;font-size:17px}
+.qa details p{margin:8px 0 0 0;color:var(--ink)}
+.navbtns{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:11}
+.navbtns button{min-width:48px;min-height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hint{font-size:14px;color:var(--mute);margin-top:18px}
+@media print{.bar,.navbtns{display:none}section{min-height:auto;page-break-after:always}}
+</style>
+</head>
+<body>
+
+<div class="bar" role="navigation" aria-label="Walkthrough progress">
+  <b>CIM-A03 walkthrough</b>
+  <div class="prog" id="prog"></div>
+  <span id="count" style="font-size:14px;color:var(--mute);white-space:nowrap"></span>
+  <button id="scriptBtn" aria-pressed="true" title="Show or hide the 'What I say' boxes">Script on</button>
+</div>
+
+<!-- 1. TITLE -->
+<section class="title" id="s-title" data-name="Title">
+ <div class="in">
+  <div class="step">Senior Design Project · VII semester · Team CIM-A03</div>
+  <h1>AUTOSAR-compliant Electronic Fan Speed Controller</h1>
+  <p class="lead">Phase 1 (7th semester): an ADC MCAL driver written from scratch at register level for the Infineon AURIX TC397, following AUTOSAR Classic Platform R25-11.</p>
+  <div class="meta">
+    <span>Program</span><span>Infineon to KLE Tech Student Project Mentorship Program</span>
+    <span>Industry mentor</span><span>Er. Vinayak Kelasang, Infineon Technologies</span>
+    <span>Faculty guide</span><span>Prof. Gireesha H M, Center for Intelligent Mobility</span>
+    <span>Department</span><span>Electronics and Communication Engineering, KLE Technological University, Hubballi</span>
+  </div>
+  <div class="people">
+    <div>Chinmay Malagi<span>01FE23BEC082</span></div>
+    <div>Abhinav Kulkarni<span>01FE23BEC178</span></div>
+    <div>Kshama Kundargi<span>01FE23BEC177</span></div>
+    <div>Vishwanath Hiremath<span>01FE23BEC225</span></div>
+  </div>
+  <div class="say">
+    <p>Good morning sir. Our project is the <b>AUTOSAR-compliant Electronic Fan Speed Controller</b>, given to us by Infineon under the Infineon to KLE Tech mentorship program.</p>
+    <p>I will walk you through how we started, what the full project looks like, what part we have finished in this semester, and how we tested it.</p>
+  </div>
+  <p class="hint">Use the → and ← arrow keys (or the round buttons at the bottom right) to move between steps. "Script on" shows what to say; switch it off when the reviewer is reading the screen.</p>
+ </div>
+</section>
+
+<!-- 2. JOURNEY OVERVIEW -->
+<section id="s-journey" data-name="Our journey">
+ <div class="in">
+  <div class="step">The story in one slide</div>
+  <h2>How the project went, step by step</h2>
+  <div class="journey">
+    <div class="done"><b>1</b><h3>Requirement analysis</h3><p style="font-size:15px;margin:0">Studied the Infineon problem statement and made our requirement analysis sheet (FR-1 to FR-5).</p></div>
+    <div class="done"><b>2</b><h3>Full system design</h3><p style="font-size:15px;margin:0">Planned the whole AUTOSAR stack: MCAL, IoHwAb, RTE, OS, SWCs.</p></div>
+    <div class="done"><b>3</b><h3>Split into two semesters</h3><p style="font-size:15px;margin:0">7th sem: ADC driver. 8th sem: rest of the stack and integration.</p></div>
+    <div class="done"><b>4</b><h3>Built the ADC driver</h3><p style="font-size:15px;margin:0">Four AUTOSAR APIs, one per team member, register level, no vendor code.</p></div>
+    <div class="done"><b>5</b><h3>Tested on PC</h3><p style="font-size:15px;margin:0">Host unit test: 43 of 43 checks pass. Board run is next.</p></div>
+  </div>
+  <div class="say">
+    <p>Sir, this is the full story in one line. We started with a <b>requirement analysis sheet</b>, then designed the complete AUTOSAR system.</p>
+    <p>The original project scope was the <b>whole AUTOSAR layered stack</b>, and that design was planned across <b>both 7th and 8th semester</b>. For the 7th semester our scope is limited to the <b>ADC driver</b>, so we have completed the project up to the ADC driver.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 3. PROBLEM STATEMENT -->
+<section id="s-problem" data-name="Problem statement">
+ <div class="in">
+  <div class="step">Where it starts</div>
+  <h2>The problem statement from Infineon</h2>
+  <p class="lead">"Design and develop a scalable, hardware-decoupled software for controlling fan speed using a layered AUTOSAR architecture. The system must sample an analog input signal (a temperature sensor or a driver-commanded potentiometer) through the ADC Driver and drive a DC cooling fan using a hardware-timed PWM/GPT Driver."</p>
+  <div class="flow" aria-label="Signal path">
+    <div><b>Input</b>Potentiometer or temperature sensor, 0 to 3.3 V</div>
+    <div class="me"><b>ADC driver</b>Converts voltage to a 12-bit number, 0 to 4095</div>
+    <div class="plan"><b>IoHwAb</b>Turns 0 to 4095 into 0 to 100 %</div>
+    <div class="plan"><b>Sensor / Actuator SWC</b>Runs every 10 ms, decides fan speed</div>
+    <div class="plan"><b>PWM driver</b>Sets duty cycle at about 1 kHz</div>
+    <div><b>Output</b>DC cooling fan</div>
+  </div>
+  <div class="legend"><span><i style="background:var(--greenSoft);border:2px solid var(--green)"></i>Done in 7th sem</span><span><i style="border:2px dashed var(--grey)"></i>Planned for 8th sem</span></div>
+  <div class="say">
+    <p>The idea is simple: when you turn a knob, or the temperature rises, the fan speed should change. But the software must follow AUTOSAR, so the application never touches hardware registers directly.</p>
+    <p>The signal goes from the knob, through the ADC driver, through IoHwAb and the software components, to the PWM driver and the fan. <b>The green box, the ADC driver, is the first block in that chain and it is what we built this semester.</b></p>
+  </div>
+ </div>
+</section>
+
+<!-- 4. REQUIREMENT ANALYSIS -->
+<section id="s-req" data-name="Requirement analysis">
+ <div class="in">
+  <div class="step">Step 1 · Requirement analysis sheet</div>
+  <h2>We broke the problem into five functional requirements</h2>
+  <div class="scroll">
+  <table>
+   <thead><tr><th>ID</th><th>Requirement</th><th>What it means</th><th>Which layer</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><td><b>FR-1</b></td><td>MCAL and hardware initialization</td><td>ADC and PWM/GPT drivers start at power-up without faults; ADC channel set up on the potentiometer pin.</td><td>ADC driver, PWM driver</td><td><span class="tag done">ADC part done</span></td></tr>
+    <tr><td><b>FR-2</b></td><td>Signal acquisition and abstraction</td><td>Raw counts 0 to 4095 mapped to 0 to 100 %; SensorSWC reads it through the RTE, never a register.</td><td>ADC driver, IoHwAb, RTE</td><td><span class="tag done">ADC part done</span></td></tr>
+    <tr><td><b>FR-3</b></td><td>Deterministic scheduling</td><td>OS runs sensor and control code every 10 ms, jitter within ±1 ms.</td><td>OS, RTE</td><td><span class="tag next">8th sem</span></td></tr>
+    <tr><td><b>FR-4</b></td><td>Actuator response</td><td>Duty cycle follows the input linearly 0 to 100 % at a stable frequency (about 1 kHz).</td><td>ActuatorSWC, PWM driver</td><td><span class="tag next">8th sem</span></td></tr>
+    <tr><td><b>FR-5</b></td><td>Fault handling</td><td>Below 0.1 V (open or short) go to a safe state; above 3.3 V clamp to 100 %.</td><td>Application SWCs</td><td><span class="tag next">8th sem</span></td></tr>
+   </tbody>
+  </table>
+  </div>
+  <div class="say">
+    <p>Sir, we started with the <b>requirement analysis sheet</b>. We took the Infineon brief and wrote five functional requirements, FR-1 to FR-5, and for each one we noted which AUTOSAR layer is responsible.</p>
+    <p>That showed us that <b>everything depends on the ADC driver</b>: FR-1 and FR-2 need it directly, and FR-3 to FR-5 need a correct ADC value every cycle. So the ADC driver was the right place to start.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 5. FULL SCOPE -->
+<section id="s-scope" data-name="Full AUTOSAR scope">
+ <div class="in">
+  <div class="step">Step 2 · Full system design</div>
+  <h2>The full project is a complete AUTOSAR stack</h2>
+  <div class="grid g2" style="align-items:start">
+   <div class="stack" aria-label="AUTOSAR layers">
+    <div class="layer"><span><b>Application layer</b></span><span class="row"><span class="chip">SensorSWC</span><span class="chip">ActuatorSWC</span></span></div>
+    <div class="layer"><span><b>RTE</b> + <b>OS</b></span><span class="row"><span class="chip">10 ms task</span></span></div>
+    <div class="layer"><span><b>IoHwAb</b></span><span class="row"><span class="chip">counts → %</span></span></div>
+    <div class="grid g2" style="gap:8px">
+      <div class="layer built"><span><b>ADC driver</b></span><span class="tag done" style="margin:0">Done</span></div>
+      <div class="layer"><span><b>PWM / GPT driver</b></span></div>
+    </div>
+    <div class="layer hw"><span><b>Hardware:</b> AURIX TC397 (EVADC, timers)</span></div>
+    <div class="legend"><span><i style="background:var(--greenSoft);border:2px solid var(--green)"></i>Built this semester</span><span><i style="border:2px dashed var(--grey)"></i>Designed, to build in 8th sem</span></div>
+   </div>
+   <div>
+    <h3>Why layers?</h3>
+    <p>Only the bottom layer (MCAL) touches registers. If the microcontroller changes, only the MCAL is rewritten and the application stays the same. Each layer can also be tested on its own.</p>
+    <h3>Mentor rules we followed</h3>
+    <p>Written from scratch. No Infineon iLLD ADC APIs, no ready-made or commercial MCAL, no copied driver code. Register details only from the official Infineon user manual, API behaviour only from the AUTOSAR SWS.</p>
+   </div>
+  </div>
+  <div class="say">
+    <p>Initially our project scope was the <b>whole AUTOSAR layer</b>: application software components, RTE and OS, IoHwAb, and the MCAL drivers for ADC and PWM.</p>
+    <p>The design was made for <b>both 7th and 8th semester</b>. The dashed boxes are designed but not built yet. The green box is what we have built.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 6. SEMESTER SPLIT -->
+<section id="s-sem" data-name="7th vs 8th semester">
+ <div class="in">
+  <div class="step">Step 3 · Scope for this semester</div>
+  <h2>7th semester covers the ADC driver; 8th semester completes the stack</h2>
+  <div class="sem">
+   <div class="card done"><span class="tag done">7th semester · completed</span><h3>ADC MCAL driver</h3>
+    <ul>
+     <li>Requirement analysis and full system design</li>
+     <li>Four AUTOSAR APIs, one owned by each team member</li>
+     <li>EVADC register setup from the TC3xx user manual</li>
+     <li>Interrupt-driven conversion complete path</li>
+     <li>DET error reporting with SWS R25-11 codes</li>
+     <li>Host (PC) unit test: 43 of 43 checks pass</li>
+    </ul></div>
+   <div class="card next"><span class="tag next">8th semester · planned</span><h3>Rest of the stack and integration</h3>
+    <ul>
+     <li>First run of the ADC driver on the TC397 board</li>
+     <li>PWM / GPT driver</li>
+     <li>IoHwAb, RTE and OS 10 ms task</li>
+     <li>SensorSWC and ActuatorSWC with fault handling (FR-5)</li>
+     <li>Integration and integration testing with the testing team</li>
+     <li>More ADC APIs (Adc_ReadGroup, Adc_GetGroupStatus, Adc_DeInit ...)</li>
+    </ul></div>
+  </div>
+  <div class="say">
+    <p>For the 7th semester, our project is limited to <b>only the ADC driver</b>. So we have completed the work up to the ADC driver.</p>
+    <p>In the 8th semester we will run it on the board, build the PWM driver and the upper layers, and integrate everything so the fan actually follows the knob.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 7. WHO DID WHAT -->
+<section id="s-team" data-name="One API per member">
+ <div class="in">
+  <div class="step">Step 4 · Team work</div>
+  <h2>Each of us owned one AUTOSAR API</h2>
+  <p>The SWS defines many ADC services. For this milestone we chose the four that the fan controller needs, and each team member took one API end to end: read the SWS requirements, wrote the code and the DET checks, and tested it.</p>
+  <div class="grid g4" id="owners">
+   <div class="owner"><span class="who">Abhinav Kulkarni</span><span class="api">Adc_Init</span><p>Starts the ADC hardware.</p></div>
+   <div class="owner"><span class="who">Chinmay Malagi</span><span class="api">Adc_SetupResultBuffer</span><p>Tells the driver where to store results.</p></div>
+   <div class="owner"><span class="who">Vishwanath Hiremath</span><span class="api">Adc_StartGroupConversion</span><p>Starts one conversion.</p></div>
+   <div class="owner"><span class="who">Kshama Kundargi</span><span class="api">Adc_EnableGroupNotification</span><p>Calls back the upper layer when the result is ready.</p></div>
+  </div>
+  <div class="say">
+    <p>Sir, the driver has four APIs and <b>each one of us was assigned one API</b>. Each person studied the AUTOSAR requirements for that API, wrote the code and the error checks, and tested it. Then we put the four together into one driver.</p>
+    <p>On the next slides I will show what each API does.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 8. THE FOUR APIs -->
+<section id="s-apis" data-name="The four APIs">
+ <div class="in">
+  <div class="step">Step 4 · What each API does</div>
+  <h2>Four APIs, in the order the application calls them</h2>
+  <div class="grid g2">
+   <div class="owner"><span class="tag blue" style="align-self:flex-start">1 · Service ID 0x00</span><span class="api">Adc_Init</span>
+    <p>Powers up and configures the EVADC converter so it is ready to convert. All groups start in IDLE.</p>
+    <dl><dt>Errors</dt><dd>ADC_E_ALREADY_INITIALIZED (0x0D)</dd><dt>Hardware</dt><dd>Yes: clocks, analog power, queue, sample time, interrupt, calibration</dd><dt>Owner</dt><dd data-owner="0">Abhinav Kulkarni</dd></dl></div>
+   <div class="owner"><span class="tag blue" style="align-self:flex-start">2 · Service ID 0x0C</span><span class="api">Adc_SetupResultBuffer</span>
+    <p>Stores the address of the application's buffer where results will be copied.</p>
+    <dl><dt>Errors</dt><dd>ADC_E_UNINIT (0x0A), ADC_E_PARAM_GROUP (0x15), ADC_E_PARAM_POINTER (0x14)</dd><dt>Hardware</dt><dd>None, as the SWS asks only to save the pointer</dd><dt>Owner</dt><dd data-owner="1">Chinmay Malagi</dd></dl></div>
+   <div class="owner"><span class="tag blue" style="align-self:flex-start">3 · Service ID 0x02</span><span class="api">Adc_StartGroupConversion</span>
+    <p>Starts a conversion by writing the channel into the EVADC queue. That write is the software trigger.</p>
+    <dl><dt>Errors</dt><dd>ADC_E_UNINIT, ADC_E_PARAM_GROUP, ADC_E_WRONG_TRIGG_SRC (0x17), ADC_E_BUFFER_UNINIT (0x19), runtime ADC_E_BUSY (0x0B)</dd><dt>Hardware</dt><dd>Yes: queue register G0QINR0</dd><dt>Owner</dt><dd data-owner="2">Vishwanath Hiremath</dd></dl></div>
+   <div class="owner"><span class="tag blue" style="align-self:flex-start">4 · Service ID 0x07</span><span class="api">Adc_EnableGroupNotification</span>
+    <p>Turns on the callback so the upper layer (IoHwAb) is told when a result is ready.</p>
+    <dl><dt>Errors</dt><dd>ADC_E_UNINIT, ADC_E_PARAM_GROUP, ADC_E_NOTIF_CAPABILITY (0x18)</dd><dt>Hardware</dt><dd>None, it sets a flag; the interrupt is always on</dd><dt>Owner</dt><dd data-owner="3">Kshama Kundargi</dd></dl></div>
+  </div>
+  <div class="say">
+    <p><b>Adc_Init</b> switches on and configures the ADC hardware. <b>Adc_SetupResultBuffer</b> tells the driver where to put the result. <b>Adc_StartGroupConversion</b> starts a conversion. <b>Adc_EnableGroupNotification</b> makes the driver call the upper layer when the result is ready.</p>
+    <p>Every API checks its inputs and reports wrong usage to <b>DET</b>, the AUTOSAR error tracer, using the exact error codes from the AUTOSAR specification.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 9. ARCHITECTURE -->
+<section id="s-arch" data-name="Driver architecture">
+ <div class="in">
+  <div class="step">Step 4 · How the code is organised</div>
+  <h2>AUTOSAR logic and hardware registers are kept in separate files</h2>
+  <div class="grid g3">
+   <div class="card"><span class="tag blue">AUTOSAR layer</span><h3>Adc.c / Adc.h</h3><p>The four public APIs, DET checks and group status. No register access at all.</p></div>
+   <div class="card"><span class="tag blue">Hardware layer</span><h3>Adc_Arch.c / Adc_Reg.h</h3><p>Every EVADC register access, the init sequence and the interrupt routine. Each register has its user-manual page noted next to it.</p></div>
+   <div class="card"><span class="tag blue">Configuration</span><h3>Adc_Cfg.h, Adc_PBcfg.c/.h, Adc_Types.h</h3><p>Channel, group, interrupt priority, sample time, service IDs and error codes.</p></div>
+  </div>
+  <p style="margin-top:18px"><b>Rule we used:</b> if it writes a register, it goes in <code>Adc_Arch.c</code>. If it is a number that may change for another board, it goes in a configuration file. Support files: <code>Det.c</code> (error tracer), <code>Std_Types.h</code>, <code>Platform_Types.h</code>, and the tests in <code>test/</code>.</p>
+  <div class="say">
+    <p>We split the driver into two parts. <b>Adc.c</b> is pure AUTOSAR: it checks parameters and keeps track of state. <b>Adc_Arch.c</b> is the only file that talks to the TC397 registers.</p>
+    <p>So if we move to another microcontroller, only Adc_Arch.c changes. This is the same idea as AUTOSAR layering, applied inside our own driver.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 10. INIT SEQUENCE -->
+<section id="s-init" data-name="Hardware init">
+ <div class="in">
+  <div class="step">Step 4 · Inside Adc_Init</div>
+  <h2>Hardware start-up follows the Infineon manual step by step</h2>
+  <p>Source: AURIX TC3xx User Manual Part 2, §32.15.4 "Basic Initialization Sequence".</p>
+  <ol class="nums">
+   <li><div><b>Open the protection window (ENDINIT)</b><small>Protected registers can only be written inside it.</small></div></li>
+   <li><div><b>Program the phase synchronizer</b><small>CONVCTRL_PHSCFG = 0x00008007, same value as the manual's example.</small></div></li>
+   <li><div><b>Turn on the EVADC clock</b><small>EVADC_CLC = 0, wait until the module reports enabled.</small></div></li>
+   <li><div><b>Set the analog clock and power the converter on</b><small>G0ANCFG.DIVA = 3, ANONC = 11B, then wait at least 5 µs.</small></div></li>
+   <li><div><b>Enable the queue</b><small>Arbitration slot 0 and queue 0, so a software write starts a conversion.</small></div></li>
+   <li><div><b>Set sample time and channel</b><small>34 clock sample time, a bit longer on purpose for the potentiometer.</small></div></li>
+   <li><div><b>Route the interrupt to CPU0</b><small>Service request SRC_VADCG0SR0, priority 10.</small></div></li>
+   <li><div><b>Run start-up calibration</b><small>No conversion may start until calibration finishes.</small></div></li>
+  </ol>
+  <div class="say">
+    <p>The ADC cannot simply be switched on. The manual gives a fixed order: clock, phase sync, analog power, wait, queue, sample time, interrupt, calibration. <b>Our Adc_Init follows that exact order</b>, and our test checks that the register values match the manual's example values.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 11. CONVERSION FLOW -->
+<section id="s-flow" data-name="One conversion">
+ <div class="in">
+  <div class="step">Step 4 · How the four APIs work together</div>
+  <h2>One conversion, from start to result</h2>
+  <ol class="nums">
+   <li><div><b>Upper layer calls Adc_StartGroupConversion</b><small>Planned every 10 ms from the OS task.</small></div></li>
+   <li><div><b>Adc.c checks the call and marks the group BUSY</b><small>A second start while busy reports ADC_E_BUSY.</small></div></li>
+   <li><div><b>Adc_Arch.c writes the channel into the queue register</b><small>That write triggers the hardware; conversion takes microseconds.</small></div></li>
+   <li><div><b>The EVADC raises an interrupt when done</b></div></li>
+   <li><div><b>The interrupt routine copies the 12-bit result into the result buffer</b><small>The buffer given by Adc_SetupResultBuffer.</small></div></li>
+   <li><div><b>Group status becomes ADC_STREAM_COMPLETED and the notification is called</b><small>Only if Adc_EnableGroupNotification turned it on.</small></div></li>
+  </ol>
+  <div class="say">
+    <p>This shows how the four APIs connect. Init prepares the hardware, SetupResultBuffer gives the storage, StartGroupConversion starts it, and when the hardware finishes, an interrupt copies the value and the notification tells the upper layer. <b>The CPU does not wait in a loop</b>, which keeps the 10 ms task free.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 12. TESTING -->
+<section id="s-test" data-name="Testing and results">
+ <div class="in">
+  <div class="step">Step 5 · Testing</div>
+  <h2>We tested the driver on a PC before the board</h2>
+  <div class="grid g2" style="align-items:start">
+   <div>
+    <div class="big">43 / 43</div>
+    <p style="font-size:18px">host unit-test checks pass, 0 fail, built with GCC <code>-Wall -Wextra -pedantic</code> and no warnings.</p>
+    <p>A simulated register file replaces the real EVADC, so we can check every register the driver writes without the board.</p>
+    <p><b>Real bug found by the test:</b> a compile-time check compared enum names and was always true, which silently made results left-aligned. The test caught it and we fixed it.</p>
+   </div>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>#</th><th>Scenario tested</th></tr></thead>
+     <tbody>
+      <tr><td>1</td><td>Calls before init report ADC_E_UNINIT</td></tr>
+      <tr><td>2</td><td>Init works; groups start IDLE</td></tr>
+      <tr><td>3</td><td>Register values match the manual</td></tr>
+      <tr><td>4</td><td>Second init reports ADC_E_ALREADY_INITIALIZED</td></tr>
+      <tr><td>5</td><td>Bad pointer, group or buffer is rejected</td></tr>
+      <tr><td>6</td><td>Normal conversion: status BUSY, queue written</td></tr>
+      <tr><td>7</td><td>Start while busy reports ADC_E_BUSY</td></tr>
+      <tr><td>8</td><td>Result 2048 lands in buffer, notification once</td></tr>
+      <tr><td>9</td><td>Restart from completed works, 12-bit masking</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+  <div class="say">
+    <p>Since the driver had to be correct before touching the board, we wrote a <b>host unit test</b>. It runs on a PC with a fake register file. Nine scenarios, 43 checks, all passing.</p>
+    <p>It tests normal use, every error case and the register values, and it actually found a real bug which we fixed.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 13. HONEST STATUS -->
+<section id="s-status" data-name="Status">
+ <div class="in">
+  <div class="step">Where we stand today</div>
+  <h2>Code-complete for this milestone; board run is next</h2>
+  <div class="grid g2">
+   <div class="card done"><span class="tag done">Verified</span>
+    <ul style="margin:6px 0 0;padding-left:20px">
+     <li>All four APIs do their real job, including hardware work</li>
+     <li>Service IDs and error codes match AUTOSAR SWS ADC R25-11</li>
+     <li>Register addresses and values checked against the Infineon manual</li>
+     <li>43 of 43 host test checks pass</li>
+    </ul></div>
+   <div class="card next"><span class="tag next">Still to check on the TC397 board</span>
+    <ul style="margin:6px 0 0;padding-left:20px">
+     <li>TASKING build and first run in AURIX Development Studio</li>
+     <li>Exact pin the potentiometer is wired to (from the board schematic)</li>
+     <li>Reference voltage (3.3 V or 5 V) and real ADC clock</li>
+     <li>Real interrupt timing and analog result</li>
+    </ul></div>
+  </div>
+  <div class="say">
+    <p>To be clear, sir: the driver is complete and tested on PC, but <b>it has not yet run on the TC397 board</b>. A PC test proves the logic, the error handling and the register values, but not real timing or the analog reading. That first board run is the first task for next semester.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 14. NEXT + CLOSE -->
+<section id="s-next" data-name="Next steps">
+ <div class="in">
+  <div class="step">8th semester plan</div>
+  <h2>What comes next</h2>
+  <ol class="nums">
+   <li><div><b>Run the ADC driver on the TC397</b><small>The value should follow the potentiometer from about 0 to 4095 in the debugger.</small></div></li>
+   <li><div><b>Build the PWM / GPT driver</b><small>Same from-scratch, register-level approach.</small></div></li>
+   <li><div><b>Add IoHwAb, RTE, OS task and the two SWCs</b><small>10 ms cycle, counts to %, duty-cycle output, fault handling.</small></div></li>
+   <li><div><b>Integrate and test with the testing team</b><small>Unit and integration tests on the full fan controller.</small></div></li>
+  </ol>
+  <div class="say">
+    <p>To summarise, sir: we did the requirement analysis, designed the full AUTOSAR system, and in this semester completed the ADC driver, with each of us owning one API, and verified it with a 43-check unit test. Next semester we complete the stack and make the fan run. Thank you, we are happy to take questions.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 15. Q&A BACKUP -->
+<section id="s-qa" data-name="Likely questions">
+ <div class="in">
+  <div class="step">Backup · likely reviewer questions</div>
+  <h2>Quick answers if asked</h2>
+  <div class="qa">
+   <details><summary>Why only the ADC driver this semester?</summary><p>The full project was planned over two semesters. The ADC driver is the first block of the signal chain and every other requirement depends on it, so we finished it properly first instead of building every layer half way.</p></details>
+   <details><summary>Did you use Infineon's iLLD or any ready-made MCAL?</summary><p>No. The mentor rule was to write it from scratch. Register addresses and bit fields come from the TC3xx user manual, with the page noted in Adc_Reg.h; API behaviour comes from the AUTOSAR SWS.</p></details>
+   <details><summary>What is DET?</summary><p>The Default Error Tracer. When an API is called wrongly, for example before init or with a NULL pointer, the driver reports a standard error code to DET instead of failing silently.</p></details>
+   <details><summary>Why interrupt and not polling?</summary><p>With polling the CPU waits in a loop. With the interrupt, the CPU is free, and the result is copied and the notification is called as soon as the hardware is done.</p></details>
+   <details><summary>Why only four APIs?</summary><p>They are the four the fan controller needs for a one-shot, software-triggered reading. Other modes such as continuous or hardware trigger are rejected by Adc_Init instead of being half supported. More APIs are in the 8th semester plan.</p></details>
+   <details><summary>Has it run on the board?</summary><p>Not yet. It is verified on the PC with 43 checks. The first board run with the TASKING compiler is the first task for next semester.</p></details>
+   <details><summary>Why is the sample time 34 clocks?</summary><p>A potentiometer has a high source resistance, so the input needs more time to settle. 34 clocks is about 0.85 µs at 40 MHz, still tiny compared to the 10 ms cycle.</p></details>
+   <details><summary>Which AUTOSAR version and board?</summary><p>AUTOSAR Classic Platform R25-11, Infineon AURIX TC397 with the EVADC peripheral, AURIX Development Studio with the TASKING compiler.</p></details>
+  </div>
+ </div>
+</section>
+
+<div class="navbtns">
+  <button id="prevBtn" aria-label="Previous step">←</button>
+  <button id="nextBtn" aria-label="Next step">→</button>
+</div>
+
+<script>
+(function(){
+  const secs=[...document.querySelectorAll('section')];
+  const prog=document.getElementById('prog'), count=document.getElementById('count');
+  secs.forEach((s,i)=>{const a=document.createElement('a');a.href='#'+s.id;a.title=(i+1)+'. '+s.dataset.name;a.setAttribute('aria-label',a.title);prog.appendChild(a);});
+  const dots=[...prog.children];
+  let cur=0;
+  function mark(i){cur=i;dots.forEach((d,j)=>{d.className=j<i?'done':(j===i?'on':'');});count.textContent=(i+1)+' / '+secs.length+' · '+secs[i].dataset.name;}
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)mark(secs.indexOf(e.target));});},{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>io.observe(s));
+  function go(d){const i=Math.max(0,Math.min(secs.length-1,cur+d));secs[i].scrollIntoView();mark(i);}
+  document.getElementById('prevBtn').onclick=()=>go(-1);
+  document.getElementById('nextBtn').onclick=()=>go(1);
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest('summary,input,textarea'))return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+    else if(e.key==='s'||e.key==='S'){toggle();}
+  });
+  const btn=document.getElementById('scriptBtn');
+  function toggle(){const off=document.body.classList.toggle('noscript');btn.setAttribute('aria-pressed',String(!off));btn.textContent=off?'Script off':'Script on';}
+  btn.onclick=toggle;
+  mark(0);
+})();
+</script>
+</body>
+</html>
